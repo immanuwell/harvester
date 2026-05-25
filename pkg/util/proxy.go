@@ -29,10 +29,16 @@ type HTTPProxyConfig struct {
 func AddBuiltInNoProxy(noProxy string) string {
 	noProxySlice := ds.SliceMapFunc(strings.Split(noProxy, ","),
 		func(v string, _ int) string { return strings.TrimSpace(v) })
-	for _, item := range builtInNoProxy {
-		if !slice.ContainsString(noProxySlice, item) {
-			noProxySlice = append(noProxySlice, item)
+	filteredNoProxySlice := make([]string, 0, len(noProxySlice))
+	for _, item := range noProxySlice {
+		if item != "" {
+			filteredNoProxySlice = append(filteredNoProxySlice, item)
 		}
 	}
-	return strings.Join(noProxySlice, ",")
+	for _, item := range builtInNoProxy {
+		if !slice.ContainsString(filteredNoProxySlice, item) {
+			filteredNoProxySlice = append(filteredNoProxySlice, item)
+		}
+	}
+	return strings.Join(filteredNoProxySlice, ",")
 }
